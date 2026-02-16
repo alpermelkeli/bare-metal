@@ -1,0 +1,8 @@
+# Build outputs
+Debug/
+Release/
+
+# STM32CubeIDE settings (IDE-specific, regenerable)
+.settings/
+.cproject
+.project

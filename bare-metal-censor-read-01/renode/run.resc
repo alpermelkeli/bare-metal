@@ -1,0 +1,39 @@
+### STM32C031 Bare Metal Sensor Read - Renode Script
+
+# Create machine
+mach create "STM32C031"
+
+# Load platform description
+machine LoadPlatformDescription @renode/stm32c031.repl
+
+# Load firmware ELF
+# NOTE: Update this path after building in STM32CubeIDE
+sysbus LoadELF @Debug/bare-metal-censor-read-01.elf
+
+# Log GPIOA peripheral access (shows BSRR writes = alarm on/off)
+sysbus LogPeripheralAccess gpioPortA
+
+# Set ADC default value (simulates sensor input)
+# Change this to test alarm on/off:
+#   voltage < 1.0V  → alarm OFF (below 30%)
+#   voltage > 1.0V  → alarm ON  (above 30%)
+# 1500 mV = 1.5V, repeat 1000 times (so buffer doesn't run out quickly)
+adc FeedVoltageSampleToChannel 0 1500 1000
+
+logLevel 3
+
+echo ""
+echo "=== STM32C031 Sensor Read ==="
+echo "PA0 = ADC input (sensor)"
+echo "PA5 = Alarm LED output"
+echo ""
+echo "Commands:"
+echo "  start              - Run simulation"
+echo "  pause              - Pause simulation"
+echo "  adc FeedVoltageSampleToChannel 0 <mV> <repeat>  - Feed sensor (millivolts)"
+echo "    Example: adc FeedVoltageSampleToChannel 0 500 1000   (0.5V, alarm OFF)"
+echo "    Example: adc FeedVoltageSampleToChannel 0 2500 1000  (2.5V, alarm ON)"
+echo ""
+echo "  gpioPortA GetPin 5    - Read alarm LED state (True/False)"
+echo "==="
+echo ""
